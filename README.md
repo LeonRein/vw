@@ -5,8 +5,8 @@ Python tool to optimize (self-hosted) Vaultwarden / Bitwarden JSON exports.
 ## Features
 
 - Merge entries sharing identical (username, password, primary domain) into a single login.
-- Simplify names by stripping subdomains: `accounts.epicgames.com` -> `epicgames.com`.
-- Further simplify domains by dropping TLD when only one TLD variant exists for that base (even if multiple entries share it): `strato.de` -> `Strato`, `amazon.com` -> `Amazon`. If multiple TLDs (e.g. `example.com` & `example.de`) appear, full domains are kept.
+- Simplify names by stripping subdomains: `accounts.example-app.com` -> `example-app.com`.
+- Further simplify domains by dropping TLD when only one TLD variant exists for that base (even if multiple entries share it): `sample.org` -> `Sample`, `shop.example.com` -> `Shop Example`. If multiple TLDs (e.g. `example.com` & `example.de`) appear, full domains are kept.
 - Deduplicate URIs & FIDO2 credentials.
 - Preserve all TOTP secrets; conflicting secrets annotated in the `notes` field.
 - Merge android:// app entries with matching web entries automatically (disable with `--no-merge-android`).
@@ -20,9 +20,9 @@ Install dependency (optional but recommended for accurate domain parsing):
 pip install -r requirements.txt
 ```
 
-Run:
+Run (example filenames):
 ```
-python optimize_vault.py bitwarden_export_20250810202431.json -o optimized.json --report report.txt
+python optimize_vault.py bitwarden_export_YYYYMMDDHHMMSS.json -o optimized.json --report report.txt
 ```
 
 Flags:
@@ -49,6 +49,37 @@ Potential future enhancements (not yet implemented):
 
 Contributions or requests welcome—adjust the script as needed.
 
-## Disclaimer
+## Security & Hardening
 
-Always keep a secure backup of your original export before modifying or re-importing it. Review the merged output for correctness, especially for services where multiple accounts intentionally share credentials.
+This repository intentionally excludes sensitive data:
+- All vault exports and reports reside under `vault_data/` which is `.gitignore`d.
+- Example domains in this README are synthetic / generic.
+
+Recommended hardening steps (already partially implemented):
+1. Pre-commit hook blocks committing Bitwarden exports or obvious secrets.
+2. Avoid pasting real usernames/emails into code or commit messages.
+3. Always backup original exports before running transformations.
+4. Inspect the diff output and review changes before re-importing.
+
+### Pre-commit Protection
+
+Install tooling:
+```
+pip install pre-commit
+pre-commit install
+```
+
+The included hook will reject commits that stage:
+- Files matching `bitwarden_export*.json` or residing in `vault_data/`.
+- Potential private keys, AWS-style access keys, or lines containing JSON password fields.
+
+You can run it manually:
+```
+pre-commit run --all-files
+```
+
+If you truly need to force add a file (not recommended for secrets), you can bypass with `--no-verify`, but consider redacting instead.
+
+### Disclaimer
+
+Always keep a secure, offline backup of your original export before modifying or re-importing it. Review the merged output for correctness, especially for services where multiple accounts intentionally share credentials.

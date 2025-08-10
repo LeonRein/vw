@@ -1,0 +1,15 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: check-json
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+  - repo: local
+    hooks:
+      - id: forbid-vault-exports
+        name: Forbid committing vault exports or reports
+        entry: bash -c 'grep -I -E "bitwarden_export|vault_data" "$@" && { echo "Error: attempting to commit vault export/report."; exit 1; } || exit 0' --
+        language: system
+        files: '.*'
